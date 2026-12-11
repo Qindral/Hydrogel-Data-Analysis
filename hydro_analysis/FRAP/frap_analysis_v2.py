@@ -48,11 +48,11 @@ Every parameter is summarised only over measurements passing its gate (PARAMETER
 The experimental unit is the measurement; pixels and frames are never pooled for statistics.
 
 Statistics: mean, SD, CV per condition, gel concentration and batch (concentrations are never
-pooled; all present measurements are 20 mg/mL); hindrance ratio H = D_gel / D_water as the
+pooled; all present measurements are 25 mg/mL, E067); hindrance ratio H = D_gel / D_water as the
 ratio of geometric means, with a percentile bootstrap 95 % CI (BOOTSTRAP_N draws, fixed seed).
 Main reference (MAIN_REFERENCE) is Stokes-Einstein (core.physics, R_h = DEXTRAN_RH_NM,
 T = 20 degC); H against the measured water value is reported for comparison. Leave-one-out
-over the 20 mg/mL bulk-gel measurements.
+over the 25 mg/mL bulk-gel measurements.
 
 Before any real data are analysed, the profile method is validated on simulated 2D Gaussian
 bleaches with known D, signal-dependent noise, static texture, acquisition bleaching and 8-bit
@@ -150,7 +150,7 @@ D_METHODS = ["D_propagation_um2_s", "D_profile_um2_s", "D_soumpasis_um2_s", "D_a
 # Reference and statistics
 TEMPERATURE_K = 293.15
 WATER_VISCOSITY_PA_S = 1.002e-3
-DEXTRAN_RH_NM = 9.0                     # 150 kDa FITC-dextran, 9.0 +- 0.6 nm, doi:10.1002/jps.23387 (user, 2026-10-07, E016)
+DEXTRAN_RH_NM = 8.5                     # 150 kDa FITC-dextran, R_h = 8.5 nm, d = 17 nm (Armstrong 2004, Methods.tex; user, 2026-12-08, E066 A; replaces 9.0 nm of E016)
 MAIN_REFERENCE = "Stokes-Einstein"      # main water reference for H (measured water reported for comparison)
 BOOTSTRAP_N = 10_000
 BOOTSTRAP_SEED = 20251001
@@ -663,7 +663,7 @@ def hindrance_ratios(results: pd.DataFrame, d_se: float) -> dict:
     return out
 
 
-def leave_one_out(results: pd.DataFrame, method: str = "D_profile_um2_s", concentration: float = 20.0) -> pd.DataFrame:
+def leave_one_out(results: pd.DataFrame, method: str = "D_profile_um2_s", concentration: float = 25.0) -> pd.DataFrame:   # E067 A
     gel = results[(results["condition"] == "gel") & results[PARAMETER_GATES[method]]
                   & np.isclose(results["gel_concentration_mg_ml"].astype(float), concentration)].dropna(subset=[method])
     rows = []

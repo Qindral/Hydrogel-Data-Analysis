@@ -1,5 +1,5 @@
 """
-FRAP image panels: fluorescence recovery of FITC-dextran 150 kDa in 20 mg/mL eADF4(C16) hydrogel
+FRAP image panels: fluorescence recovery of FITC-dextran 150 kDa in 25 mg/mL eADF4(C16) hydrogel
 (top row) and in water (bottom row), three post-bleach frames each at t = 0, 10 and 20 s.
 Consumer stage: reads cache/frap_v2_phase1.pkl written by frap_analysis_v2.py (run that first) for
 the measurement table only, and reloads the raw image series of the two shown measurements with

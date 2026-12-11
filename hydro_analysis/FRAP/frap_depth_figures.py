@@ -1,5 +1,5 @@
 """
-FRAP v2: diffusion of FITC-dextran 150 kDa (user, 2026-10-07) in water and in 20 mg/mL eADF4(C16)
+FRAP v2: diffusion of FITC-dextran 150 kDa (user, 2026-10-07) in water and in 25 mg/mL eADF4(C16)
 hydrogel, near the surface (10 µm) and deep in the sample. Consumer stage: reads
 cache/frap_v2_phase1.pkl written by frap_analysis_v2.py (run that first); nothing is refitted.
 Reads, read-only, the z position of each measurement from its Leica MetaData XML below DATA_ROOT,

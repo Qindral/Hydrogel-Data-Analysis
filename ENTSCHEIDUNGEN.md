@@ -159,7 +159,7 @@ muss nicht weiter begründet werden.
 **Wirkung heute:** D_SE = 32,97 µm²/s (R_h = 6,5 nm, 20 °C); H gegen Stokes-Einstein (D_propagation, 20 mg/mL, n = 9) = 0,822. Gemessenes Wasser: 30,13 µm²/s, H gegen Wasser = 0,900. D_eff/D0 in `frap_depth_figures.py` nutzt nur das gemessene Wasser und ist nicht betroffen.
 - A: R_h für 150 kDa vom Nutzer angeben (Quelle: Hersteller oder Literatur) → D_SE sinkt (D_SE ∝ 1/R_h), H gegen Stokes-Einstein steigt; Neulauf von `frap_analysis_v2.py`.
 - B: Stokes-Einstein-Referenz entfällt, nur H gegen gemessenes Wasser (n = 2) → keine R_h-Annahme, aber Referenz aus nur zwei Messungen.
-**Entscheidung:** A, R_h = 9,0 ± 0,6 nm, doi:10.1002/jps.23387 (Nutzer, 2026-10-07). Neulauf: D_SE = 23,81 µm²/s, H gegen Stokes-Einstein (D_propagation, 20 mg/mL, n = 9) = 1,138 (95 %-KI 1,108–1,174).
+**Entscheidung:** A, R_h = 9,0 ± 0,6 nm, doi:10.1002/jps.23387 (Nutzer, 2026-10-07). Neulauf: D_SE = 23,81 µm²/s, H gegen Stokes-Einstein (D_propagation, 20 mg/mL, n = 9) = 1,138 (95 %-KI 1,108–1,174). Ersetzt durch E066 A (Nutzer, 2026-12-08): R_h = 8,5 nm.
 
 ## E017 · ENTSCHIEDEN · 2026-10-08
 **Frage:** FRAP v2: Soll das Kriterium „Messdauer ≥ 5 t_half“ für die Recovery-Auswertung bleiben?
@@ -348,7 +348,7 @@ muss nicht weiter begründet werden.
 - B: Grenze erweitern (Wert vom Nutzer) → ab r_f ≥ 29,2 nm exakter Durchgang, r̄ = 2,2 nm, kein Fehler schätzbar.
 - C: r_f fest (Wert vom Nutzer, z. B. 6 nm wie bisher oder aus der Rheologie 4,5–6,5 nm) → r̄ nur aus einem Parameter, z. B. 11,18 ± 0,51 nm bei 6 nm.
 - D: kein Fit von r_f; nur das χ²-Profil über r_f (Tabelle in `..._rf_free_fit_results.txt`) berichten.
-**Entscheidung:** C mit r_f = 1,5 nm fest; gesucht ist der Porendurchmesser 2r̄ (Nutzer, 2026-10-26). Ergebnis: r̄ = 12,78 ± 0,44 nm, 2r̄ = 25,56 ± 0,88 nm, χ² = 10,09 (1 Freiheitsgrad).
+**Entscheidung:** C mit r_f = 1,5 nm fest; gesucht ist der Porendurchmesser 2r̄ (Nutzer, 2026-10-26). Ergebnis: r̄ = 12,78 ± 0,44 nm, 2r̄ = 25,56 ± 0,88 nm, χ² = 10,09 (1 Freiheitsgrad). Nachtrag (Nutzer, 2026-12-09): r_f = 5 nm fest (Fibrillendurchmesser 10 nm, `FIBRIL_DIAMETER_NM = 10`, im Code seit 2026-11-03); ersetzt 1,5 nm.
 
 ## E038 · ENTSCHIEDEN · 2026-10-26
 **Frage:** In welcher Form wird das Amsden-Modell für D_eff/D0 gefittet?
@@ -553,20 +553,160 @@ muss nicht weiter begründet werden.
 - C: V6 gegen V1 nur als Methodenvergleich behalten → V6 wird für diese eine Abbildung weiter gefittet, entgegen „keine V6-Fits mehr“.
 **Entscheidung:** A (Nutzer, 2026-11-10; als „1“ eingetragen, auf Nachfrage A): Abb03 kommt aus dem Data-Kapitel; kein Korrekturvergleich im Kapitel. In `Overleaf_Clone/Data.tex` (Zeile 363, fig:res:locerror_correction) noch nicht entfernt.
 
-## E061 · OFFEN · 2026-11-26
+## E061 · ENTSCHIEDEN · 2026-12-02
 **Frage:** FRAP Kang: Wie wird F∞ für t½ bestimmt, wenn die Messreihe das Plateau nicht erreicht?
 **Stelle:** `FRAP/frap_kang_analysis.py`, `kang_half_time` (F∞ = letzter Frame, F½ = (F0 + F∞)/2, wie in Kang et al. 2012, Methods).
 **Wirkung heute:** Synthetischer Test (exakte 2D-Diffusion, echte Zeitachsen, ohne Rauschen): D_Kang zu hoch um +26 % (Zeitachse water_3, 52 s ≈ 9 t½), +9 bis +11 % (gel_B1_4, gel_A1_3), +7 % (gel_B1_2, 555 s) und +157 % (interface_1, 15 s ≈ 3 t½); mit 50-fach längerer Reihe ≤ 2,5 %. Echte Daten: D0 = 38,1 µm²/s (water_1 39,1, water_3 37,1; Propagation 30,1), D_eff = 33,9 ± 8,3 (95 %-KI, n = 11), davon interface_1 = 69,9 µm²/s; D_eff/D0 = 0,889.
 - A: F∞ = letzter Frame wie im Paper (heute) → Werte wie oben, Verzerrung je nach Messdauer.
 - B: Kang Gl. 3 an die Kurve fitten (D und M_f frei, wie im Paper als Alternative) → Plateau aus dem Modell statt aus dem letzten Frame; neu zu implementieren und synthetisch zu prüfen.
 - C: wie A, Messungen unter einer Mindestdauer (in t½) weglassen → interface_1 fällt sicher heraus; die übrigen bleiben um +7 bis +26 % verzerrt.
-**Entscheidung:** offen
+**Entscheidung:** Eigene Variante (Nutzer, 2026-12-02): F∞ aus den Pre-Bleach-Bildern bestimmen. Umgesetzt in `kang_half_time`/`kang_f_inf`: F∞ = Mittel der normierten Kurve über die Pre-Bleach-Frames (= 1 durch die Normierung), F½ = (F0 + 1)/2. Lauf 2026-12-02: D0 = 29,05 µm²/s (n = 2), D_eff = 27,91 ± 1,03 µm²/s (95 %-KI, n = 11), D_eff/D0 = 0,961 ± 0,036; interface_1 27,6 statt 69,9 µm²/s; alle 13 Messungen erreichen F½. Synthetisch ohne Rauschen ≤ 0,7 % Abweichung; mit Rauschen, Ausbleichen und Referenzkorrektur +2,4 bis +12,4 %.
 
-## E062 · OFFEN · 2026-11-26
+## E062 · ENTSCHIEDEN · 2026-12-02
 **Frage:** FRAP Kang: Welche Kurve ersetzt Kangs separate ungebleichte Messreihe (F_fading) für die Korrektur des Ausbleichens während der Aufnahme?
 **Stelle:** `FRAP/frap_kang_analysis.py`, `kang_curve` und `kang_effective_radius` (F_fading = Referenzregion aus `frap_analysis_v2.double_normalised_curve`, r ≥ clip(3 r_e; 25; 65) µm).
 **Wirkung heute:** Es gibt keine ungebleichte FITC-Reihe (die noFITC-Kontrollen haben kein FITC). Die Referenzregion fällt bis zum letzten Frame auf 0,88–0,98 des Pre-Bleach-Werts (water_1 0,88); im ersten Post-Bleach-Frame liegt das Fernfeld des Profils ohne Korrektur bei 0,93–0,99, mit Korrektur bei 1,00–1,04. Wirkung auf D nicht getrennt berechnet.
 - A: Referenzregion derselben Messung (heute) → Korrektur wie bei Phair & Misteli.
 - B: Mittelwert des ganzen Bildfelds (`F_fov`) → enthält die Bleichstelle, Korrektur fällt mit der Erholung zusammen.
 - C: keine Korrektur (F_fading = konstant) → F∞ um 2–12 % niedriger, t½ kürzer.
-**Entscheidung:** offen
+**Entscheidung:** A (Nutzer, 2026-12-02): Referenzregion derselben Messung bleibt die Ausbleichkurve F_fading.
+
+## E063 · ENTSCHIEDEN · 2026-12-08
+**Frage:** Welcher FRAP-Wert D_eff/D0 wird in Abbildung 2 (D_eff/D0 bei 25 mg/mL mit 95 %-KI, ohne Umrechnung, E064) gezeigt?
+**Stelle:** `hydro_analysis/grafiken_data/abb_frap2_deff_d0.py`, `FRAP_D_COLUMN` (bis zur Entscheidung nur Vorschauen beider Werte in `Grafiken_Data/_scratch`).
+**Wirkung heute:** Es gibt zwei ausgewertete Werte aus denselben 11 Hydrogel- und 2 Puffermessungen: Propagation (`D_propagation_um2_s`, Data.tex, Abb27) D_eff/D0 = 0,902, 95 %-KI 0,873–0,930 (D0 = 30,13 µm²/s); Kang (`D_kang` aus `frap_kang_analysis.py`, E061/E062) D_eff/D0 = 0,961, 95 %-KI 0,925–0,996 (D0 = 29,05 µm²/s).
+- A: Propagation → Punkt bei 0,90, wie in Data.tex.
+- B: Kang → Punkt bei 0,96; Data.tex müsste angepasst werden.
+- C: beide nebeneinander → zwei Punkte, je mit eigenem KI.
+**Entscheidung:** B (Nutzer, 2026-12-08): Kang. `abb_frap2_deff_d0.py` gezeigt mit D_eff/D0 = 0,961, 95 %-KI 0,925–0,996 (n = 11, D0 = 29,05 µm²/s). Data.tex nennt noch 0,90 (Propagation) und ist nicht geändert.
+
+## E064 · ENTSCHIEDEN · 2026-12-08
+**Frage:** Mit welchem Modell wird D_eff/D0 von 25 auf 20 mg/mL umgerechnet (ξ ∝ c^(−β), β = 1/2 und 3/4)?
+**Stelle:** `hydro_analysis/grafiken_data/abb_frap2_deff_d0_konzentration.py`, `CONVERSION_MODEL`.
+**Wirkung heute:** Kein Modell im Code oder in Data.tex festgelegt. ξ(20) = ξ(25) · (25/20)^β ist vorgegeben; offen ist, wie D/D0 von ξ abhängt. Werte (Propagation 0,902 / Kang 0,961):
+- A: Amsden 2022 Gl. 3 wie bei SPT (r_f = 1,5 nm, r_s = R_h = 9,0 nm aus E016), ξ(25) aus D/D0 zurückgerechnet (Propagation 54,9 nm) → β = 1/2: 0,920 (+2,0 %), β = 3/4: 0,928 (+2,9 %); Kang: 0,968 (+0,8 %), 0,972 (+1,1 %).
+- B: Ogston, ln(D/D0) ∝ 1/ξ (kein r_s nötig) → β = 1/2: 0,912 (+1,1 %), β = 3/4: 0,916 (+1,6 %); Kang: 0,965 (+0,4 %), 0,967 (+0,6 %).
+- C: anderes Modell, vom Nutzer genannt.
+Die KI-Grenzen werden mit derselben Abbildung umgerechnet. Hinweis: Data.tex nennt d = 9,0 nm für das Dextran, E016 und `frap_analysis_v2.DEXTRAN_RH_NM` R_h = 9,0 nm (Radius); nur Option A hängt von r_s ab.
+**Entscheidung:** Eigene Variante (Nutzer, 2026-12-08): keine Umrechnung. Der FRAP-Wert wird nicht über Konzentrationsänderungen verschoben; die Abbildung zeigt nur den Messwert bei 25 mg/mL, die Konzentration behandelt der Text. Umgesetzt in `abb_frap2_deff_d0.py` (ersetzt `abb_frap2_deff_d0_konzentration.py`). Dextran: R_h = 8,5 nm, d = 17 nm (Nutzer, 2026-12-08), siehe E066.
+
+## E065 · ENTSCHIEDEN · 2026-12-08
+**Frage:** Welche Größe wird als FluidFM-Adhäsion für BSA-, PEG- und unbeschichtete Partikel gezeigt?
+**Stelle:** `hydro_analysis/grafiken_data/` (Abbildung FluidFM-Adhäsion, noch nicht erstellt); Rohdaten `E:\Daten Promotion Sicherung\FluidFM` (je Beschichtung eine Kurve auf Hydrogel, eine auf Glas).
+**Wirkung heute:** Es gibt je Beschichtung nur eine exportierte Kurve auf dem Hydrogel (laut Bildunterschrift Beispiel aus 30 Messungen). Das Minimum der Rückzugskurve nach Abzug der Basislinie (Abstand < −400 nm, wie `afm_force_distance_curve.py`) liegt bei −0,16 (PEG), −0,14 (BSA), −0,21 nN (unbeschichtet) und damit im Rauschen (SD der Basislinie 0,03–0,05 nN, je ~65 000 Punkte). Basislinienabzug ist im Register 0.2 nicht freigegeben.
+- A: Minimum der Rückzugskraft nach Basislinienabzug, Rohpunkte → Werte oben, vom Rauschen bestimmt.
+- B: Minimum der gemittelten Kraft in 5-nm-Abschnitten (wie die Linie in `afm_force_distance_curve.py`) → rauschärmer, Zahl je Beschichtung.
+- C: Adhäsionsarbeit (Fläche unter der negativen Rückzugskraft) → eine Energie je Beschichtung.
+- D: keine Zahl, nur die Rückzugskurven der drei Beschichtungen nebeneinander → zeigt das Fehlen einer negativen Kraft ohne Kennwert.
+**Entscheidung:** D (Nutzer, 2026-12-08): Eine Adhäsion ist im Rauschen nicht darstellbar; gezeigt wird nur die Kurve, um zu zeigen, dass es keine Adhäsion gibt; keine Kraft und keine andere Kenngröße. Umgesetzt in `abb_fluidfm1_kraftkurven.py`: Rohpunkte von Annäherung und Rückzug auf dem Hydrogel, ohne Basislinienabzug (die exportierte Basislinie liegt schon bei 0 ± 0,004 nN), ohne Mittelung.
+
+## E066 · ENTSCHIEDEN · 2026-12-08
+**Frage:** Soll `DEXTRAN_RH_NM` in `FRAP/frap_analysis_v2.py` von 9,0 auf 8,5 nm (Nutzer, 2026-12-08: R_h = 8,5 nm, d = 17 nm) geändert und die Auswertung neu gerechnet werden?
+**Stelle:** `FRAP/frap_analysis_v2.py`, `DEXTRAN_RH_NM = 9.0` (E016, doi:10.1002/jps.23387), nur für die Stokes-Einstein-Referenz D_SE und H gegen Stokes-Einstein. Methods.tex nennt R_h = 8,5 nm (Armstrong 2004), Data.tex d = 9,0 nm, die Rohdatennotiz `Data/Messung.txt` „rh: 9nm“.
+**Wirkung heute:** D_SE = 23,81 µm²/s (20 °C), H gegen Stokes-Einstein (D_propagation, n = 9) = 1,138 (95 %-KI 1,108–1,174). D_eff/D0 gegen den gemessenen Puffer (Abb27, Grafiken_Data Abbildung 2) hängt nicht vom Radius ab.
+- A: 8,5 nm, Neulauf von `frap_analysis_v2.py` → D_SE = 25,21 µm²/s, H gegen Stokes-Einstein = 1,075 (95 %-KI 1,046–1,109); E016 wird ersetzt.
+- B: 9,0 nm bleibt → Zahlen unverändert, Widerspruch zu Methods.tex und zur Angabe des Nutzers bleibt.
+**Entscheidung:** A (Nutzer, 2026-12-08): `DEXTRAN_RH_NM = 8.5`, ersetzt E016. Neulauf `frap_analysis_v2.py`: D_SE = 25,21 µm²/s, H gegen Stokes-Einstein (D_propagation, n = 9) = 1,075 (95 %-KI 1,046–1,109); alle D-Werte und D_eff/D0 unverändert. Data.tex (d = 9,0 nm) und die Rohdatennotiz `Messung.txt` (rh: 9nm) sind nicht geändert.
+
+## E067 · ENTSCHIEDEN · 2026-12-08
+**Frage:** Soll `gel_concentration_mg_ml` der FRAP-Messungen in `FRAP/measurements.csv` von 20 auf 25 mg/mL gesetzt werden (Nutzer, 2026-12-08: die FRAP-Messungen sind bei 25 mg/mL)?
+**Stelle:** `FRAP/measurements.csv`, Spalte `gel_concentration_mg_ml` (von Hand eingetragen); `frap_analysis_v2.py` gruppiert danach (`gel_20mg_*`) und schreibt 20 mg/mL in seine Tabellen.
+**Wirkung heute:** 14 Zeilen (3 noFITC, 2 Grenzfläche, 9 Hydrogel) tragen 20. Die Rohdaten enthalten keine Konzentrationsangabe (`Data/Messung.txt` nennt nur „150 kDa FITC Dextran, rh: 9nm“, die Ordnernamen nur C16, Charge und Tiefe); Methods.tex nennt 25 mg/ml. Grafiken_Data Abbildung 2 schreibt 25 mg/mL (Angabe des Nutzers).
+- A: auf 25 setzen und `frap_analysis_v2.py` sowie die nachfolgenden FRAP-Skripte neu laufen lassen → nur Beschriftungen und Gruppennamen ändern sich, keine Zahl.
+- B: 20 bleibt → Pipeline-Ausgaben nennen 20 mg/mL, die neue Abbildung 25 mg/mL.
+**Entscheidung:** A (Nutzer, 2026-12-08): 14 Zeilen in `FRAP/measurements.csv` auf 25 gesetzt; dazu `leave_one_out(concentration=25.0)` in `frap_analysis_v2.py` und `FOCUS_CONCENTRATION_MG_ML = 25.0` in `frap_figures.py` (sonst hätten beide keine Messung gefunden), Docstrings angepasst. Neu gelaufen: `frap_analysis_v2.py`, `frap_kang_analysis.py`, `frap_figures.py`, `frap_depth_figures.py`, `frap_kang_figures.py`, `frap_recovery_image_panels.py`; Gruppen heißen jetzt `gel_25mg_*`, keine Zahl hat sich geändert (Kang 0,961, Propagation-H gegen Wasser 0,900).
+
+## E068 · ENTSCHIEDEN · 2026-12-08
+**Frage:** Welche MSD-Fitmodelle werden ab heute verwendet und wo werden sie gezeigt?
+**Stelle:** `MSD_Trackmate/msd_pipeline.py` (`MSD_MODEL`), `run_spt_uncorrected_powerlaw.py` (V1), `MSD_FromTrackmate_20mg_V3_locerror_immob.py` (V3), `MSD_per_file_20mg_045tw.py` (Bildserien in 0,45 Textbreite).
+**Wirkung heute:** Nach E047 werden V1 (4Dτⁿ) und V3 (4Dτⁿ + 4σ², σ der immobilisierten Partikel) gezeigt; `msd_pipeline.MSD_MODEL` steht noch auf dem Modell mit Motion Blur (E046), die Hauptcaches (`cache/msd_20mg_files.pkl`, `cache/msd_d0_results.pkl`) enthalten noch V6-Fits.
+- A: wie E047 (V1 gezeigt, V3 als Vergleich) → Ort von V3 nicht festgelegt.
+**Entscheidung:** Eigene Variante (Nutzer, 2026-12-08): ab heute kein Fit mit Motion Blur; immer nur noch Fits mit dem einfachen Potenzgesetz 4Dτⁿ über 6 Fitpunkte (V1); für den Anhang das Wesentliche mit Potenzgesetz und Lokalisierungsfehler 4Dτⁿ + 4σ² (V3, σ der immobilisierten Partikel). `msd_pipeline.MSD_MODEL` noch nicht umgestellt (Skript nicht genannt).
+**Nachtrag (Nutzer, 2026-12-09):** V1 und V3 sind keine üblichen Bezeichnungen. In Abbildungen heißt V1 „MSD“ und V3 „MSD + loc. error“ (Nutzer schrieb „MSD plus log error“, als Lokalisierungsfehler verstanden).
+
+## E069 · ENTSCHIEDEN · 2026-12-08
+**Frage:** Welche Unsicherheit des FRAP-Werts geht als σ in den gemeinsamen Amsden-Fit SPT + FRAP ein?
+**Stelle:** `hydro_analysis/grafiken_data/abb_amsden_spt_frap.py`, `FRAP_SIGMA` (bis zur Entscheidung nur Vorschauen in `Grafiken_Data/_scratch`).
+**Wirkung heute:** Gewichteter Fit mit absolutem σ (wie `MSD_Deff_over_D0_vs_Size_20mg_Amsden.py`), r_f = 5 nm (`FIBRIL_DIAMETER_NM = 10` im Amsden-Skript); SPT-Punkte V1 (E047) 35 nm 0,152 ± 0,028, 50 nm 0,093 ± 0,014 (fortgepflanzter Fehler); FRAP Kang 0,961 bei 17 nm. Fit nur SPT: ξ = 22,01 ± 0,96 nm (χ² 10,3, 1 Freiheitsgrad). Allein durch den FRAP-Punkt ginge ξ ≈ 110 nm.
+- A: halbe Breite des 95 %-KI (0,036, wie der Fehlerbalken in Abbildung 2) → ξ = 25,57 ± 0,80 nm, χ² 107,4 (2 Freiheitsgrade).
+- B: Standardabweichung der 11 Messungen (0,053) → ξ = 24,05 ± 0,85 nm, χ² 58,3.
+- C: Standardfehler SD/√n (0,016) → ξ = 30,85 ± 0,69 nm, χ² 354,8.
+**Entscheidung:** B (Nutzer, 2026-12-08): σ_FRAP = Standardabweichung der 11 Messungen (0,053). `FRAP_SIGMA = "sd"` in `abb_amsden_spt_frap.py`; Abbildung in `Grafiken_Data/08_Amsden_SPT_FRAP`.
+
+## E070 · ENTSCHIEDEN · 2026-12-09
+**Frage:** Mit welchem Test wird im Hydrogel die Varianz von D zwischen den Filmen gegen die Varianz innerhalb der Filme verglichen (35 und 50 nm, Abbildung D je Film)?
+**Stelle:** `hydro_analysis/grafiken_data/abb_spt3_d_je_film.py` (Abbildung fertig, Test nicht implementiert).
+**Wirkung heute:** Kein Test. Die Abbildung zeigt D je Trajektorie (V1-Einzelfits über 6 Lags) für 19 Filme bei 35 nm (1183 Tracks, 3 bis 463 je Film) und 12 Filme bei 50 nm (538 Tracks, 4 bis 174 je Film), nach Beladung A (Surface loading) und B (Injection) gruppiert; D streut je Film über etwa 2 bis 3 Dekaden.
+- A: Einweg-Varianzanalyse mit dem Film als Zufallsfaktor auf log10 D, je Größe → Varianzanteil zwischen den Filmen (Intraklassenkorrelation) und F-Test; Filme mit sehr wenigen Tracks gehen mit wenig Gewicht ein.
+- B: Kruskal-Wallis-Test über die Filme, je Größe → nur ein p-Wert, ob sich die Filme unterscheiden; kein Varianzanteil.
+- C: Lineares gemischtes Modell auf log10 D mit Gel (Kammer) und Film als verschachtelten Zufallsfaktoren, je Größe, Likelihood-Ratio-Test → Varianzanteile getrennt nach Gel, Film und Trajektorie.
+- Zusatz: Beladung (A/B) als fester Faktor aufnehmen oder nicht (Nutzer).
+**Entscheidung:** B (Nutzer, 2026-12-09: „P-Wert“): Kruskal-Wallis-Test über die Filme je Größe auf D je Trajektorie; p-Wert in Abbildung und Tabelle. Beladung nicht als Faktor (bei B nicht vorgesehen).
+
+## E071 · ENTSCHIEDEN · 2026-12-09
+**Frage:** Welche Kurve wird als Ensemble-MSD je Größe und Medium gezeigt (Abbildung Ensemble-MSD Wasser und Hydrogel, 35 und 50 nm, mit Fit 4Dτⁿ)?
+**Stelle:** `hydro_analysis/grafiken_data/abb_spt5_emsd_wasser_hydrogel.py`, `ENSEMBLE_MODE` (bis zur Entscheidung nur Vorschau A in `Grafiken_Data/_scratch`).
+**Wirkung heute:** Die Pipeline hat je Film eine eMSD und je Größe und Medium nur das gewichtete Mittel der Filmfits (Gewicht num_tracks_fit, E002 A): Puffer 35 nm D = 12,74, n = 1,01 (4 Filme); Puffer 50 nm D = 8,87, n = 1,00 (11 Filme); Hydrogel 35 nm D = 1,87, n = 0,87 (19 Filme); Hydrogel 50 nm D = 0,79, n = 0,63 (12 Filme). Eine gemeinsame eMSD-Kurve je Bedingung gibt es nicht. Die Pufferfilme haben verschiedene Bildraten (35 nm: 40, 60, 66,7 Hz; 50 nm: 45,5, 60, 62,5, 95,2 Hz), ihre Lags fallen nicht zusammen.
+- A: eMSD jedes Films als dünne Linie, dazu die Kurve 4Dτⁿ mit den gewichteten D und n der Pipeline über die 6 Fitlags → keine neue Mittelung, kein neuer Fit (Vorschau).
+- B: gewichtetes Mittel der Film-eMSD je Lag (Gewicht num_tracks_fit), dazu dieselbe Kurve → neue Mittelung; beim Puffer nur je Bildrate ohne Interpolation möglich (oder Interpolation, vom Nutzer freizugeben).
+- C: wie B und neuer Fit 4Dτⁿ an die gemittelte Kurve über 6 Lags → neue Werte für D und n, die von den Pipeline-Werten abweichen können.
+- D: je Bedingung ein ausgewählter Film mit seinem eigenen Fit (Auswahl vom Nutzer).
+**Entscheidung:** D (Nutzer, 2026-12-09). Filme nicht genannt; umgesetzt mit dem Film mit den meisten Trajektorien in der eMSD (num_tracks_fit) je Bedingung, dieselbe Regel wie für den Pufferfilm in der Abbildung D je Film: 35 nm water_4 und 20nm_1d_B3_04, 50 nm water_03 und B2_1d_02; dazu sein Pipeline-Fit 4Dτⁿ über 6 Lags.
+
+## E072 · ENTSCHIEDEN · 2026-12-09
+**Frage:** Wie wird in der Abbildung „D und n ohne und mit Korrektur des Lokalisierungsfehlers“ das Wasser (Puffer) gezeigt, für das es keinen V3-Fit gibt?
+**Stelle:** `hydro_analysis/grafiken_data/abb_spt6_lokalisierungsfehler.py`, `BUFFER_V3` (bis zur Entscheidung nur Vorschau für das Hydrogel in `Grafiken_Data/_scratch`).
+**Wirkung heute:** V3 (4Dτⁿ + 4σ², σ der immobilisierten Partikel, E042 B) existiert nur für das Hydrogel (`cache/v3_powerlaw_locerror/msd_20mg_files.pkl`, 31 Filme). Hydrogel je Film, Median: 35 nm D 1,81 → 2,72, n 0,92 → 1,08; 50 nm D 0,92 → 0,98, n 0,64 → 0,68 (V1 → V3). Für den Puffer gibt es nur V1.
+- A: V3-Lauf für den Puffer 35 und 50 nm (neuer Compute-Lauf wie `MSD_FromTrackmate_20mg_V3_locerror_immob.py`, liest die TrackMate-XML, σ wie E042 B) → Puffer mit und ohne Korrektur; neuer Cache.
+- B: nur das Hydrogel zeigen → Abbildung ohne Puffer.
+- C: Puffer nur ohne Korrektur (V1), Hydrogel V1 und V3.
+**Entscheidung:** A (Nutzer, 2026-12-09): neuer Lauf `MSD_Trackmate/MSD_FromTrackmate_D0_V3_locerror_immob.py`, Caches in `cache/v3_powerlaw_locerror/msd_d0_*.pkl`.
+
+## E073 · ENTSCHIEDEN · 2026-12-09
+**Frage:** Welchen Wert hat die obere Grenze von D_eff/D0 für die im Hydrogel nicht beobachteten Größen (100, 240, 560, 1370 nm) in der Abbildung D_eff/D0 gegen den Partikeldurchmesser?
+**Stelle:** `hydro_analysis/grafiken_data/abb_spt7_deff_d0_groesse.py`, `UPPER_BOUND_MODE` (bis zur Entscheidung nur Vorschau A in `Grafiken_Data/_scratch`).
+**Wirkung heute:** Gemessen: 35 nm 0,152 ± 0,028, 50 nm 0,093 ± 0,014 (V1, D0 aus DLS). Amsden-Fit nur an SPT (r_f = 5 nm): ξ = 22,01 ± 0,96 nm, χ² = 10,3 (1 Freiheitsgrad); das Modell gibt bei 100 nm 6·10⁻⁵ und darüber praktisch 0.
+- A: ohne Zahl: offenes Dreieck am unteren Achsenrand beim DLS-Durchmesser, Legende „Not observed in the hydrogel“ → keine Obergrenze wird behauptet (Vorschau).
+- B: Obergrenze = kleinster gemessener Wert (0,093 bei 50 nm) für alle größeren Partikel → setzt voraus, dass D_eff/D0 mit der Größe nicht steigt.
+- C: Obergrenze aus der Nachweisgrenze der SPT (kleinstes auflösbares D aus Lokalisierungsfehler und Beobachtungsdauer; Formel und Werte vom Nutzer) → eine Zahl je Größe.
+- D: Wert des Amsden-Fits bei der Größe → Modellwert, keine Messung.
+**Entscheidung:** A (Nutzer, 2026-12-09): keine Zahl, Dreieck „Not observed“. Zusätzlich (Nutzer): x-Achse linear 0 bis 250 nm mit gleichmäßigen Ticks, keine eigenen Partikel-Ticks; zweite Version mit dem FRAP-Wert.
+
+## E074 · ENTSCHIEDEN · 2026-12-09
+**Frage:** Trajektorienabbildung (35 und 50 nm, Puffer und Hydrogel): mit welchem Hintergrund und welche „typischen“ Trajektorien werden gezeigt?
+**Stelle:** `hydro_analysis/grafiken_data/abb_spt1_trajektorien.py`, `BACKGROUND`, `FILMS`, `WINDOW_UM` (bis zur Entscheidung nur Vorschau in `Grafiken_Data/_scratch`).
+**Wirkung heute:** Kein Cache (pkl/csv) enthält Filmbilder (Nutzer, 2026-12-09: nur csv oder pkl lesen). Vorschau: Trajektorien ohne Bild, 20 × 14,1 µm-Ausschnitt dort, wo die meisten gefitteten Tracks ganz hineinpassen, alle diese Tracks gezeigt (35 nm Puffer 68, Hydrogel 106; 50 nm Puffer 36, Hydrogel 51), Farbe log D je Track; Filme 50 nm: Auswahl des Nutzers für die Dissertation (water_04, B2_1d_01), 35 nm: Film mit den meisten Tracks (Vorschlag). Die Ausschnitte sind dicht, die Tracks stammen aus dem ganzen Film.
+- Hintergrund A: ohne Filmbild → nur pkl, Abbildung als PDF.
+- Hintergrund B: ein Einzelbild (oder die mittlere Projektion) je Film einmal aus der .tif lesen und pickeln (nur lesen) → Mikroskopiebild als PNG 600 dpi; Ausnahme von „nur csv oder pkl“.
+- Auswahl a: alle Tracks im Ausschnitt (wie Vorschau).
+- Auswahl b: N Tracks mit D nahe dem Median des Films (N vom Nutzer).
+- Auswahl c: nur Tracks aus einem Zeitfenster von T s (wie ein Filmausschnitt, T vom Nutzer).
+- Filme: Vorschlag übernehmen oder andere Filme (Nutzer).
+**Entscheidung:** (Nutzer, 2026-12-09) zwei Abbildungen: Gegenüberstellung Hydrogel und Puffer ohne Filmhintergrund (A); Demonstration mit 5 Trajektorien mit Filmhintergrund (B, das Bild wird einmal aus der .tif gelesen und gepickelt). Auswahl c (Zeitfenster), Filme wie vorgeschlagen. Darstellung wie `Trajectory/trajectory_plotter.render_tracks_on_ax` (Zeitfenster = dessen Verlauf von 0,5 s, Farbskala jet), Bild mit den meisten gleichzeitig vorhandenen Trajektorien (Nutzer).
+
+## E075 · ENTSCHIEDEN · 2026-12-09
+**Frage:** Welche 5 Trajektorien je Film zeigt die Demonstrationsabbildung mit Filmhintergrund?
+**Stelle:** `hydro_analysis/grafiken_data/abb_spt1_trajektorien.py`, `demo_selection`, `DEMO_N`.
+**Wirkung heute:** Bild mit den meisten gefitteten Trajektorien (E074); von den dort vorhandenen Tracks (35 nm Puffer 9, Hydrogel 16; 50 nm Puffer 8, Hydrogel 5) werden die 5 mit den meisten Punkten im 0,5-s-Fenster gezeigt, bei Gleichstand die längeren, dann die kleinere Partikel-ID (von Claude gesetzt).
+- A: Regel beibehalten → Abbildung bleibt wie erzeugt.
+- B: 5 Tracks mit D nahe dem Median des Films → andere Tracks, typische Geschwindigkeit.
+- C: Tracks vom Nutzer benannt (Partikel-IDs aus `abb_spt1_trajektorien_daten.csv`) → genau diese Tracks.
+**Entscheidung:** B (Nutzer, 2026-12-10), dazu: Ausschnitt von 30 × 20 µm suchen, in dem 5 Partikel liegen, ihre vergangene Spur zeigen, das Filmbild darunter. Umgesetzt in `_spt.demo_window`: alle Bilder und Fensterpositionen (Raster 1 µm) mit mindestens 5 gefitteten Tracks, deren Spur der letzten 0,5 s (Verlauf des Renderers) ganz im Fenster liegt; je Kandidat die 5 Tracks mit D am nächsten am Film-Median (log10), gewählt der Kandidat mit der kleinsten Summe; das gezeigte Fenster danach auf die 5 Spuren zentriert (von Claude gesetzt). Bilder: 35 nm Puffer 442, Hydrogel 283; 50 nm Puffer 458, Hydrogel 1145 (dort nur 3 Bilder mit 5 Tracks in einem solchen Fenster).
+
+## E076 · ENTSCHIEDEN · 2026-12-09
+**Frage:** Welcher Film je Bedingung wird in der Ensemble-MSD-Abbildung gezeigt (E071 D, Filme nicht benannt)?
+**Stelle:** `hydro_analysis/grafiken_data/abb_spt5_emsd_wasser_hydrogel.py`, `FILM_RULE`, `select_film`.
+**Wirkung heute:** Film mit den meisten Tracks in der eMSD (num_tracks_fit, von Claude gesetzt): 35 nm Puffer water_4 (323), Hydrogel 20nm_1d_B3_04 (463); 50 nm Puffer water_03 (237), Hydrogel B2_1d_02 (175). Die Trajektorienabbildung zeigt bei 50 nm andere Filme (water_04, B2_1d_01).
+- A: Regel beibehalten → Abbildung bleibt wie erzeugt.
+- B: dieselben Filme wie die Trajektorienabbildung (`_spt.TRAJECTORY_FILMS`) → 50 nm water_04 und B2_1d_01, andere D und n in der Legende.
+- C: Filme vom Nutzer benannt.
+**Entscheidung:** B (Nutzer, 2026-12-10): Filme der Trajektorienabbildung; 50 nm Puffer water_04 D = 9,76, n = 1,06; Hydrogel B2_1d_01 D = 0,94, n = 0,71 (35 nm unverändert).
+
+## E077 · ENTSCHIEDEN · 2026-12-10
+**Frage:** Welches regelmäßige Gitter mit Funktionalität f = 3 wird für die Schematik und die Kavitäts-/Throat-Werte verwendet?
+**Stelle:** `hydro_analysis/Rheology/rheo_hyd20_lattice_f3.py`, `LATTICE`, `SRS_SEED_SITE`, `srs_segments`.
+**Wirkung heute:** srs-Netz (Laves-Graph, (10,3)-a, I4_132; 8 Knoten und 12 Stränge je Würfelzelle, b = √2/4 a, alle Winkel 120°), von Claude gesetzt. Kavität 3√6/8 a = 0,919 a, Throat √3/2 a = 0,866 a (Achsdurchmesser); mit G' der 4 qc_filtered-Proben < 10 d: a = 27,8 nm, bei d_f = 11 nm Kavität 14,5 ± 2,8 nm, Throat 13,1 ± 2,7 nm (95 %-KI kombiniert mit d_f).
+- A: srs beibehalten → Werte wie oben; einziges 3-fach vernetztes Netz mit kubischer Symmetrie, in dem alle Knoten und Stränge gleichwertig sind.
+- B: anderes 3-fach vernetztes Netz (z. B. ths (10,3)-b oder gestapelte Honigwaben) → andere Faktoren für Kavität und Throat, neue Rechnung nötig.
+- C: f = 3 nicht zeigen → Schematik und Tabellen f3 werden nicht verwendet.
+**Entscheidung:** A (Nutzer, 2026-12-10): srs-Graph. Umgesetzt: f = 3 in `rheo_hyd20_key_figures.py` (`FUNCTIONALITIES = (3, 4, 6, 8)`, Tabellen 3a–3e, fig3b_cavity_vs_f); fig3a bleibt f = 4, 6, 8 (`CELL_FUNCTIONALITIES`), Panel f = 3 aus `rheo_hyd20_lattice_f3.py`. Dazu auf Wunsch Verhältnisse Kavität/Maschenweite und Throat/Maschenweite (affines ξ und ξ_f) in `table3e_pore_to_mesh_ratio.csv`.

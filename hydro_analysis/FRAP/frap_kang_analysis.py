@@ -12,10 +12,13 @@ uses simulations, not eq. 5), so the steps of the paper are implemented here as 
            (F_fading - F_bk), F = F_corr / F_corr,i. F_bk = BACKGROUND_COUNTS = 0 (E048). F_fading:
            Kang record a separate unbleached series; none exists here, so the reference region of
            frap_analysis_v2 (pixels with r >= clip(3 r_e, 25, 65) um, same frames) is used as the fading
-           curve (open decision E061). Hence F(t) = [F_roi(t) / F_roi,pre] / [F_ref(t) / F_ref,pre].
-  t_1/2    Kang, "tau_1/2 measurements": F_0 = F(first post-bleach frame), F_inf = F(last frame),
-           F_1/2 = (F_0 + F_inf) / 2; t_1/2 = first frame time with F = F_1/2, else linear interpolation
-           between the frames t_k, t_k+1 with F(t_k) < F_1/2 < F(t_k+1). No recovery model is fitted.
+           curve (E062 A, user 2026-12-02). Hence F(t) = [F_roi(t) / F_roi,pre] / [F_ref(t) / F_ref,pre].
+  t_1/2    Kang, "tau_1/2 measurements": F_0 = F(first post-bleach frame), F_1/2 = (F_0 + F_inf) / 2;
+           t_1/2 = first frame time with F = F_1/2, else linear interpolation between the frames t_k, t_k+1
+           with F(t_k) < F_1/2 < F(t_k+1). No recovery model is fitted. F_inf is taken from the pre-bleach
+           frames (E061, user 2026-12-02; Kang use the last frame): the mean of the normalised curve over
+           the pre-bleach frames, which is 1 by construction of the normalisation. A curve that does not
+           reach F_1/2 has no t_1/2 and fails qc_kang.
   r_e      Kang eq. 2: the first post-bleach profile divided by the pre-bleach profile is fitted with
            1 - K exp(-2 r^2 / r_e^2) (unweighted nonlinear least squares; r_e = half width at 14 % of the
            bleach depth from the top, which is what eq. 2 and the 0.86 K rule of their Fig. 8 define; the
@@ -85,10 +88,10 @@ def kang_curve(f_roi, f_roi_pre, f_ref, f_ref_pre) -> np.ndarray:
     return ((np.asarray(f_roi) - bg) / (f_roi_pre - bg)) / ((np.asarray(f_ref) - bg) / (f_ref_pre - bg))
 
 
-def kang_half_time(t_s, f) -> dict:
-    """Kang's linear interpolation: F_1/2 = (F_0 + F_inf)/2 with F_0 = F(t_0), F_inf = F(t_n)."""
+def kang_half_time(t_s, f, f_inf: float) -> dict:
+    """Kang's linear interpolation: F_1/2 = (F_0 + F_inf)/2 with F_0 = F(t_0); F_inf from the pre-bleach frames (E061)."""
     t_s, f = np.asarray(t_s, float), np.asarray(f, float)
-    f0, finf = f[0], f[-1]
+    f0, finf = f[0], float(f_inf)
     f_half = 0.5 * (f0 + finf)
     out = {"F0": f0, "Finf": finf, "F_half": f_half, "t_half_s": np.nan, "k_half": -1}
     for k in range(len(f) - 1):
@@ -103,6 +106,11 @@ def kang_half_time(t_s, f) -> dict:
 
 def _kang_profile(r, K, re):
     return 1.0 - K * np.exp(-2.0 * r ** 2 / re ** 2)
+
+
+def kang_f_inf(f_roi_pre_frames, f_roi_pre, f_ref_pre) -> float:
+    """F_inf (E061): mean normalised intensity of the pre-bleach frames in the ROI (equals 1 by construction)."""
+    return float(np.mean(kang_curve(f_roi_pre_frames, f_roi_pre, f_ref_pre, f_ref_pre)))
 
 
 def kang_effective_radius(pre_mean, post_first, centre, mpp_um, fading_0, re_guess_um) -> dict:
@@ -151,10 +159,11 @@ def _synthetic_case(case, t_s, rng):
     post = np.stack(post).astype(float)
     radius_px = case["r_n_um"] / mpp
     f_roi = np.array([disk_mean(fr, centre, radius_px)[0] for fr in post])
-    f_roi_pre = float(np.mean([disk_mean(fr, centre, radius_px)[0] for fr in pre]))
+    f_roi_pre_frames = np.array([disk_mean(fr, centre, radius_px)[0] for fr in pre])
+    f_roi_pre = float(np.mean(f_roi_pre_frames))
     ref = double_normalised_curve(pre, post, centre, case["r_e_um"], mpp)
     f = kang_curve(f_roi, f_roi_pre, ref["F_ref"], ref["F_ref_pre"])
-    half = kang_half_time(t_s, f)
+    half = kang_half_time(t_s, f, kang_f_inf(f_roi_pre_frames, f_roi_pre, ref["F_ref_pre"]))
     prof = kang_effective_radius(pre.mean(axis=0), post[0], centre, mpp, ref["F_ref"][0] / ref["F_ref_pre"],
                                  case["r_e_um"])
     d = kang_d(prof["r_e_um"], case["r_n_um"], half["t_half_s"])
@@ -163,9 +172,9 @@ def _synthetic_case(case, t_s, rng):
     a = case["r_n_um"] ** 2
     ideal = lambda t: 1 - case["K"] * case["r_e_um"] ** 2 / (2 * a) * (1 - np.exp(-2 * a / w2(t)))
     t_long = np.linspace(0, 50 * t_s[-1], 200000)
-    d_ideal = kang_d(case["r_e_um"], case["r_n_um"], kang_half_time(t_long, ideal(t_long))["t_half_s"])
+    d_ideal = kang_d(case["r_e_um"], case["r_n_um"], kang_half_time(t_long, ideal(t_long), 1.0)["t_half_s"])
     t_same = np.linspace(0, t_s[-1], 20000)
-    d_ideal_same = kang_d(case["r_e_um"], case["r_n_um"], kang_half_time(t_same, ideal(t_same))["t_half_s"])
+    d_ideal_same = kang_d(case["r_e_um"], case["r_n_um"], kang_half_time(t_same, ideal(t_same), 1.0)["t_half_s"])
     return {**case, "n_frames": len(t_s), "t_last_s": float(t_s[-1]), "r_e_fit_um": prof["r_e_um"],
             "r_e_rel_error": prof["r_e_um"] / case["r_e_um"] - 1, "t_half_s": half["t_half_s"],
             "D_kang_um2_s": d, "D_rel_error": d / case["D_um2_s"] - 1,
@@ -189,8 +198,9 @@ def analyse(inputs: dict, v2: dict) -> tuple[pd.DataFrame, dict, list]:
         if not np.allclose(t, det["t_s"]):
             raise ValueError(f"{mid}: time axes of the two caches differ.")
         cv = det["curve"]
-        f = kang_curve(d["F_roi"], float(np.mean(d["F_roi_pre"])), cv["F_ref"], cv["F_ref_pre"])
-        half = kang_half_time(t, f)
+        f_roi_pre = float(np.mean(d["F_roi_pre"]))
+        f = kang_curve(d["F_roi"], f_roi_pre, cv["F_ref"], cv["F_ref_pre"])
+        half = kang_half_time(t, f, kang_f_inf(d["F_roi_pre"], f_roi_pre, cv["F_ref_pre"]))
         prof = kang_effective_radius(d["pre_mean_image"], d["first_post_image"], (d["row_fit"][0], d["col_fit"][0]),
                                      d["mpp_um"], cv["F_ref"][0] / cv["F_ref_pre"], r.r_e_um)
         D = kang_d(prof["r_e_um"], d["r_n_um"], half["t_half_s"])
@@ -202,7 +212,7 @@ def analyse(inputs: dict, v2: dict) -> tuple[pd.DataFrame, dict, list]:
                      "t_last_s": t[-1], "r_n_um": d["r_n_um"], "r_e_um": prof["r_e_um"], "r_e_se_um": prof["r_e_se_um"],
                      "K_profile": prof["K"], "profile_r2": prof["profile_r2"],
                      "far_field_ratio": prof["far_field_ratio"], "r_e_v2_um": r.r_e_um,
-                     "F0": half["F0"], "Finf": half["Finf"], "F_half": half["F_half"], "t_half_s": half["t_half_s"],
+                     "F0": half["F0"], "Finf": half["Finf"], "F_last_frame": float(f[-1]), "F_half": half["F_half"], "t_half_s": half["t_half_s"],
                      "D_kang_um2_s": D, "roi_frames_held": int((~d["fit_ok"]).sum()),
                      "qc_kang": not reasons, "qc_reasons": "; ".join(reasons)})
         curves[mid] = {"t_s": t, "F": f, "profile_r_um": prof["r_um"], "profile": prof["profile"]}
@@ -270,7 +280,7 @@ def main():
                                          "summary": summary, "curves": curves,
                                          "sources": [str(PYFRAP_INPUTS), str(V2_CACHE)]}))
     print(df[["measurement_id", "sample_type", "r_n_um", "r_e_um", "r_e_v2_um", "far_field_ratio", "profile_r2",
-              "F0", "Finf", "t_half_s", "D_kang_um2_s", "qc_kang"]].round(3).to_string(index=False))
+              "F0", "Finf", "F_last_frame", "t_half_s", "D_kang_um2_s", "qc_kang"]].round(3).to_string(index=False))
     print(summary[["quantity", "n", "D_mean_um2_s", "D_SD_um2_s", "D_CI95_half_width_um2_s", "Deff_D0_mean",
                    "Deff_D0_CI95_half_width"]].round(3).to_string(index=False))
     print(f"Written: {CACHE_PATH}, {OUTPUT_DIR}")

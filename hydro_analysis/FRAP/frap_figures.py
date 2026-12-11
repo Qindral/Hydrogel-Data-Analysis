@@ -1,5 +1,5 @@
 """
-FRAP v2, phase 2: publication figures for FITC-dextran 150 kDa in water vs. in 20 mg/mL
+FRAP v2, phase 2: publication figures for FITC-dextran 150 kDa in water vs. in 25 mg/mL
 eADF4(C16) hydrogel. Consumer stage: reads cache/frap_v2_phase1.pkl written by
 frap_analysis_v2.py (run that first and review its tables); nothing is refitted here. Only
 Fig. 1 reloads raw images (with frap_analysis_v2.load_measurement) because it shows them.
@@ -47,7 +47,7 @@ from hydro_analysis.FRAP.frap_analysis_v2 import DATA_ROOT, OUTPUT_ROOT, load_me
 CACHE_PATH = Path(__file__).resolve().parent / "cache" / "frap_v2_phase1.pkl"
 STYLE_PATH = Path(__file__).resolve().parents[1] / "thesis.mplstyle"
 FIGURE_DIR = OUTPUT_ROOT / "figures"
-FOCUS_CONCENTRATION_MG_ML = 20.0
+FOCUS_CONCENTRATION_MG_ML = 25.0   # decided by user, 2026-12-08 (E067 A)
 
 WIDTH_IN = {"full": 6.30, "narrow": 4.72, "half": 3.07, "third": 2.01}
 RATIO = 1.42

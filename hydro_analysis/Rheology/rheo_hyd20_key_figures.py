@@ -2,7 +2,7 @@
 Key figures and tables of the oscillatory rheology of the 20 mg/mL hydrogel:
 viscoelastic behaviour (frequency and amplitude sweep), stability of G' over gel
 age, network mesh size, and pore sizes (cavity and throat) of phantom networks
-with junction functionality f = 4, 6 and 8 for fibril diameters of 9-13 nm.
+with junction functionality f = 3, 4, 6 and 8 for fibril diameters of 9-13 nm.
 Consumer stage: reads only cache/rheo_hyd20_results.pkl written by
 Rheo_Hyd20_Compute.py (run that first); raw .tri files are never touched and
 nothing is refitted here.
@@ -39,7 +39,9 @@ Mesh size (independent of f): affine network, xi = (k_B T / G')^(1/3)
 Pore geometry (phantom network, Rubinstein & Colby 2003, ch. 7; network_geometry.py):
   strand density nu = G' / ((1 - 2/f) k_B T); mesh size xi_f = nu^(-1/3) (identical to
   core.physics.calculate_network_mesh_size with front factor 1 - 2/f). The junctions sit
-  on the regular lattice of coordination f: f = 4 diamond (16 strands per cubic cell),
+  on the regular lattice of coordination f: f = 3 srs net (SrSi2 type, Laves graph,
+  I4_132; 12 strands per cubic cell, junctions at the 8a sites generated from
+  (1/8, 1/8, 1/8), b = sqrt(2) a / 4; user, 2026-12-10, E077 A), f = 4 diamond (16),
   f = 6 simple cubic (3), f = 8 body-centred cubic (8, strands from the corners to the
   body centre). Cell edge a = (strands per cell)^(1/3) xi_f. Strands are cylinders of
   diameter d_f; cavity diameter = kappa_cav a - d_f (largest inscribed sphere), throat
@@ -49,13 +51,17 @@ Pore geometry (phantom network, Rubinstein & Colby 2003, ch. 7; network_geometry
   centres. The grid percolation of network_geometry.py is a lower bound of the throat
   and is used here only as a check (verification table); at its default 48 points per
   edge it gives 0.678 a for the diamond lattice instead of the exact 0.7071 a.
+  Pore-to-mesh ratios: cavity and throat diameter (after subtracting d_f) divided by the
+  affine mesh size xi and by the phantom mesh size xi_f of the same specimen; pooled like
+  the pore sizes, at d_f = 11 nm with the d_f contribution (u_df / mean xi) in quadrature.
 
 Writes to OUTPUT_DIR (figures as PDF, tables as CSV and one workbook):
   fig1_viscoelasticity.pdf          G'(gamma) filled, G''(gamma) open of the drawn 9 d
                                     amplitude sweep, with legend
   fig2_stability_gp_vs_age.pdf      G' at 0.5 Hz of every qc_filtered run vs. gel age
   fig3a_lattice_cells.pdf           shaded renderings (pyvista/VTK) of the periodic lattices
-                                    f = 4, 6, 8 around one cavity, one scale, 10 nm bar;
+                                    f = 4, 6, 8 (CELL_FUNCTIONALITIES; the f = 3 panel is made
+                                    by rheo_hyd20_lattice_f3.py) around one cavity, one scale, 10 nm bar;
                                     strands as thin tubes, cavity sphere, throat ring and the
                                     cavity circumference (great circle parallel to the throat
                                     ring) with the axis diameters (fibril diameter not drawn);
@@ -67,7 +73,7 @@ Writes to OUTPUT_DIR (figures as PDF, tables as CSV and one workbook):
                                     earlier: neighbouring cells faded out, front strands faint)
   fig3a_lattice_cells_f<f>.png      the three renderings (embedded in the PDF); CELL_PNGS_ONLY
                                     renders only these and writes nothing else
-  fig3b_cavity_vs_f.pdf             cavity diameter vs. f (d_f = 11 nm), combined uncertainty
+  fig3b_cavity_vs_f.pdf             cavity diameter vs. f = 3, 4, 6, 8 (d_f = 11 nm), combined uncertainty
   table1_viscoelastic_all_runs.csv  key values of every run (frequency + amplitude sweeps)
   table1b_viscoelastic_summary.csv  mean, SD, 95 % CI per age and pooled < 10 d
   table2_stability_gp_by_age.csv    G' at 0.5 Hz per age (mean, SD, 95 % CI, N)
@@ -75,6 +81,7 @@ Writes to OUTPUT_DIR (figures as PDF, tables as CSV and one workbook):
   table3b_pore_size.csv             xi_f, a, b, cavity, throat per f and d_f (95 % CI)
   table3c_pore_size_per_specimen.csv
   table3d_pore_size_combined.csv    cavity and throat at d_f = 11 nm with combined uncertainty
+  table3e_pore_to_mesh_ratio.csv    cavity / xi, throat / xi (affine and xi_f) at d_f = 11 nm
   table4_mesh_size.csv              xi per specimen and pooled < 10 d (value for the caption)
   verification_synthetic.csv        checks against known answers (run before the data)
   rheo_hyd20_key_figures_exclusions.csv
@@ -111,7 +118,8 @@ REPRESENTATIVE_AGE_D = 4                  # decided by user, 2026-10-08 (E025): 
 AMPLITUDE_SWEEP_AGE_D = 9                 # decided by user, 2026-10-08 (E027): amplitude sweep drawn at random from 9 d
 RANDOM_SEED = 20261008                    # fixed seed for both draws, set by Claude
 POOL_MAX_AGE_D = 10                       # decided by user, 2026-10-08 (E025): ages below 10 d pooled
-FUNCTIONALITIES = (4, 6, 8)               # decided by user, 2026-10-08
+FUNCTIONALITIES = (3, 4, 6, 8)            # decided by user, 2026-10-08; f = 3 (srs) added by user, 2026-12-10 (E077 A)
+CELL_FUNCTIONALITIES = (4, 6, 8)          # panels of fig3a (f = 3 panel: rheo_hyd20_lattice_f3.py); user, 2026-12-10
 STRAND_DIAMETER_RANGE_NM = (9.0, 13.0)    # decided by user, 2026-10-08: fibril diameter "ca. 9 bis 13 nm"
 STRAND_DIAMETERS_TABLE_NM = (9.0, 11.0, 13.0)   # table rows: range limits and midpoint, set by Claude
 STRAND_DIAMETER_DRAWING_NM = 11.0         # point value of the pore figures (midpoint of the range), set by Claude
@@ -141,15 +149,16 @@ RENDER_FAINT_FRONT = False                # decided by user, 2026-11-25: strands
 RENDER_RINGS_ON_SPHERE = True             # decided by user, 2026-11-25: rings lie on the cavity sphere
 CELL_PNGS_ONLY = False                    # True: main() renders only fig3a_lattice_cells_f<f>.png and stops
 
-LATTICE_NAME = {4: "diamond", 6: "simple cubic", 8: "body-centred cubic"}
-STRANDS_PER_CELL = {4: 16, 6: 3, 8: 8}
-STRAND_LENGTH_PER_EDGE = {4: np.sqrt(3.0) / 4.0, 6: 1.0, 8: np.sqrt(3.0) / 2.0}
+LATTICE_NAME = {3: "srs", 4: "diamond", 6: "simple cubic", 8: "body-centred cubic"}
+STRANDS_PER_CELL = {3: 12, 4: 16, 6: 3, 8: 8}
+STRAND_LENGTH_PER_EDGE = {3: np.sqrt(2.0) / 4.0, 4: np.sqrt(3.0) / 4.0, 6: 1.0, 8: np.sqrt(3.0) / 2.0}
+SRS_SEED_SITE = (0.125, 0.125, 0.125)     # Wyckoff 8a of I4_132; user, 2026-12-10 (E077 A)
 
 WIDTH_IN = {"full": 6.30, "narrow": 4.72, "half": 3.07, "third": 2.01}
 RATIO = 1.42
 COLOR_GP = ("#3B8C8C", "#2A6666")         # style guide §11, category A
 COLOR_GPP = ("#D98C3D", "#A6672D")        # style guide §11, category B
-COLOR_F = {4: ("#3B8C8C", "#2A6666"), 6: ("#D98C3D", "#A6672D"), 8: ("#3B6E8C", "#2A4F66")}
+COLOR_F = {3: ("#237735", "#1a5e3c"), 4: ("#3B8C8C", "#2A6666"), 6: ("#D98C3D", "#A6672D"), 8: ("#3B6E8C", "#2A4F66")}
 COLOR_SINGLE = ("#3B6E8C", "#2A4F66")     # style guide §11, single series
 COLOR_EXCLUDED = "#9a9a9a"
 COLOR_REFERENCE = "#555555"
@@ -178,8 +187,41 @@ def ci_t(values, level: float = CI_LEVEL) -> Dict[str, float]:
 _SHIFTS = np.array(list(product((-1, 0, 1), repeat=3)), float)
 
 
+def _i4132_orbit(seed) -> np.ndarray:
+    """Orbit of a point under the generators of I4_132 (No. 214, International Tables), cell units."""
+    generators = (
+        lambda p: np.array([-p[0] + 0.5, -p[1], p[2] + 0.5]),
+        lambda p: np.array([-p[0], p[1] + 0.5, -p[2] + 0.5]),
+        lambda p: np.array([p[2], p[0], p[1]]),
+        lambda p: np.array([p[1] + 0.75, p[0] + 0.25, -p[2] + 0.25]),
+        lambda p: p + 0.5,
+    )
+    points = {tuple(np.round(np.asarray(seed, float) % 1.0, 9))}
+    while True:
+        grown = points | {tuple(np.round(g(np.array(p)) % 1.0, 9)) for p in points for g in generators}
+        if grown == points:
+            return np.array(sorted(points))
+        points = grown
+
+
+def _srs_segments() -> np.ndarray:
+    """srs net: every junction of the 8a orbit joined to its nearest neighbours, each strand once."""
+    sites = _i4132_orbit(SRS_SEED_SITE)
+    images = np.concatenate([sites + np.array(s, float) for s in product((-1, 0, 1), repeat=3)])
+    segments = []
+    for p in sites:
+        d = np.linalg.norm(images - p, axis=1)
+        nearest = d[d > 1e-9].min()
+        for q in images[(d > 1e-9) & (d < nearest + 1e-9)]:
+            if tuple(np.round(q, 9)) > tuple(np.round(p, 9)):
+                segments.append([p, q])
+    return np.array(segments)
+
+
 def lattice_segments(functionality: int) -> np.ndarray:
-    """Strand axes of one cubic cell (edge 1); f = 4 and 6 from network_geometry.py, f = 8 bcc."""
+    """Strand axes of one cubic cell (edge 1); f = 4 and 6 from network_geometry.py, f = 3 srs, f = 8 bcc."""
+    if functionality == 3:
+        return _srs_segments()
     if functionality == 8:
         centre = np.full(3, 0.5)
         return np.array([[centre, centre + 0.5 * np.array(s)] for s in product((1.0, -1.0), repeat=3)])
@@ -276,6 +318,25 @@ def verify_on_synthetic(geometries: Dict[int, dict]) -> pd.DataFrame:
     for f, (cav, thr) in analytic.items():
         check(f"cavity axis diameter / a, {LATTICE_NAME[f]} (analytic)", geometries[f]["cavity_axis_diameter"], cav, 1e-6)
         check(f"throat axis diameter / a, {LATTICE_NAME[f]} (analytic)", geometries[f]["throat_axis_diameter"], thr, 1e-6)
+
+    # 2b) srs topology: 8 junctions, 12 strands of length sqrt(2)/4, 3 strands per junction at 120 deg, planar.
+    seg = geometries[3]["segments"]
+    sites = _i4132_orbit(SRS_SEED_SITE)
+    check("srs junctions per cell", len(sites), 8, 0)
+    check("srs strands per cell", len(seg), STRANDS_PER_CELL[3], 0)
+    check("srs strand length / a, max deviation",
+          float(np.abs(np.linalg.norm(seg[:, 1] - seg[:, 0], axis=1) - STRAND_LENGTH_PER_EDGE[3]).max()), 0.0, 1e-9)
+    worst_n, worst_angle, worst_det = 0.0, 0.0, 0.0
+    for p in sites:
+        bonds = [s[1] - s[0] if np.allclose(s[0] % 1.0, p) else s[0] - s[1]
+                 for s in seg if np.allclose(s[0] % 1.0, p) or np.allclose(s[1] % 1.0, p)]
+        worst_n = max(worst_n, abs(len(bonds) - 3))
+        cosines = [u @ v / np.linalg.norm(u) / np.linalg.norm(v) for i, u in enumerate(bonds) for v in bonds[i + 1:]]
+        worst_angle = max(worst_angle, float(np.abs(np.degrees(np.arccos(cosines)) - 120.0).max()))
+        worst_det = max(worst_det, float(abs(np.linalg.det(np.array(bonds)))) if len(bonds) == 3 else 1.0)
+    check("srs: max |strands per junction - 3|", worst_n, 0.0, 0)
+    check("srs: max |strand angle - 120 deg|", worst_angle, 0.0, 1e-6)
+    check("srs: max |det| of the three bonds (planar junctions)", worst_det, 0.0, 1e-12)
 
     # 3) Grid percolation (network_geometry.py) is a lower bound of the throat and converges to it.
     for f in FUNCTIONALITIES:
@@ -394,6 +455,8 @@ def pore_tables(pool: pd.DataFrame, geometries: Dict[int, dict]) -> tuple[pd.Dat
             "cavity axis diameter / a": geo["cavity_axis_diameter"], "throat axis diameter / a": geo["throat_axis_diameter"],
             "cavity axis diameter / xi_f": geo["cavity_axis_diameter"] * edge,
             "throat axis diameter / xi_f": geo["throat_axis_diameter"] * edge,
+            "cavity axis diameter / xi affine": geo["cavity_axis_diameter"] * edge * (1.0 - 2.0 / f) ** (-1.0 / 3.0),
+            "throat axis diameter / xi affine": geo["throat_axis_diameter"] * edge * (1.0 - 2.0 / f) ** (-1.0 / 3.0),
             "relation": "d_cavity = (cavity/xi_f) xi_f - d_f;  d_throat = (throat/xi_f) xi_f - d_f",
         })
         xi = calculate_network_mesh_size(pool["Gp_rep_Pa"], pool["temperature_K"], 1.0 - 2.0 / f)
@@ -406,6 +469,8 @@ def pore_tables(pool: pd.DataFrame, geometries: Dict[int, dict]) -> tuple[pd.Dat
             for kind in ("cavity", "throat"):
                 d = a * geo[f"{kind}_axis_diameter"] - d_f
                 frame[f"{kind}_nm"] = np.where(d > 0, d, np.nan)
+                frame[f"{kind}_over_xi_affine"] = frame[f"{kind}_nm"] / frame["xi_affine_nm"]
+                frame[f"{kind}_over_xi_f"] = frame[f"{kind}_nm"] / frame["xi_f_nm"]
             per_spec.append(frame)
     per_spec = pd.concat(per_spec, ignore_index=True)
 
@@ -415,7 +480,9 @@ def pore_tables(pool: pd.DataFrame, geometries: Dict[int, dict]) -> tuple[pd.Dat
                "ages (d)": ", ".join(f"{x:g}" for x in sorted(g["age_d"].unique()))}
         for col, name in (("Gp_rep_Pa", "G' at 0.5 Hz (Pa)"), ("xi_affine_nm", "xi affine (nm)"), ("xi_f_nm", "xi_f (nm)"),
                           ("a_nm", "cell edge a (nm)"), ("b_nm", "strand length b (nm)"),
-                          ("cavity_nm", "cavity diameter (nm)"), ("throat_nm", "throat diameter (nm)")):
+                          ("cavity_nm", "cavity diameter (nm)"), ("throat_nm", "throat diameter (nm)"),
+                          ("cavity_over_xi_affine", "cavity / xi affine"), ("throat_over_xi_affine", "throat / xi affine"),
+                          ("cavity_over_xi_f", "cavity / xi_f"), ("throat_over_xi_f", "throat / xi_f")):
             s = ci_t(g[col].tolist())
             row.update({f"{name} mean": s["mean"], f"{name} SD": s["sd"], f"{name} 95 % CI half-width": s["ci_half"]})
             if col in ("cavity_nm", "throat_nm"):
@@ -616,9 +683,9 @@ def render_lattice(geo: dict, a: float, colors: tuple, path: Path) -> float:
 def plot_cells(geometries: Dict[int, dict], per_spec: pd.DataFrame, path: Path) -> None:
     """Rendered lattices f = 4, 6, 8 side by side, same scale, 10 nm scale bar in every panel."""
     sub = per_spec[per_spec["d_f_nm"] == STRAND_DIAMETER_DRAWING_NM]
-    a_mean = {f: sub.loc[sub["f"] == f, "a_nm"].mean() for f in FUNCTIONALITIES}
+    a_mean = {f: sub.loc[sub["f"] == f, "a_nm"].mean() for f in CELL_FUNCTIONALITIES}
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH_IN["full"], 2.45))
-    for ax, f, letter in zip(axes, FUNCTIONALITIES, "ABC"):
+    for ax, f, letter in zip(axes, CELL_FUNCTIONALITIES, "ABC"):
         png = path.with_name(f"{path.stem}_f{f}.png")
         px_per_nm = render_lattice(geometries[f], a_mean[f], COLOR_F[f], png)
         ax.imshow(plt.imread(png), interpolation="lanczos")
@@ -638,7 +705,7 @@ def plot_cavity_vs_f(combined: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(WIDTH_IN["half"], WIDTH_IN["half"] / RATIO))
     ax.errorbar(combined["f"], combined["cavity diameter (nm)"], yerr=combined["cavity combined 95 % uncertainty (nm)"],
                 fmt="o", mfc="black", mec="black", ecolor="black", zorder=3, **ERR_KW)
-    ax.set_xlim(3, 9)
+    ax.set_xlim(2, 9)
     ax.set_xticks(list(FUNCTIONALITIES))
     ax.set_ylim(0, 1.25 * (combined["cavity diameter (nm)"] + combined["cavity combined 95 % uncertainty (nm)"]).max())
     ax.yaxis.set_minor_locator(mticker.AutoMinorLocator())
@@ -662,6 +729,28 @@ def combined_pore_table(per_spec: pd.DataFrame) -> pd.DataFrame:
             s = ci_t(g[f"{kind}_nm"].tolist())
             row.update({f"{kind} diameter (nm)": s["mean"], f"{kind} 95 % CI half-width (nm)": s["ci_half"],
                         f"{kind} combined 95 % uncertainty (nm)": float(np.hypot(s["ci_half"], u_df))})
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def ratio_table(per_spec: pd.DataFrame) -> pd.DataFrame:
+    """Cavity and throat over the mesh size (affine xi and xi_f) at the midpoint d_f.
+
+    Per specimen ratio; mean and 95 % t CI over specimens; the d_f contribution u_df / mean(xi) of the
+    same mesh size combined in quadrature (as for the pore sizes, E027).
+    """
+    width = STRAND_DIAMETER_RANGE_NM[1] - STRAND_DIAMETER_RANGE_NM[0]
+    u_df = STRAND_DIAMETER_COVERAGE * width / np.sqrt(12.0)
+    rows = []
+    for f, g in per_spec[per_spec["d_f_nm"] == STRAND_DIAMETER_DRAWING_NM].groupby("f"):
+        row = {"f": f, "lattice": LATTICE_NAME[f], "d_f (nm)": STRAND_DIAMETER_DRAWING_NM, "N specimens": len(g),
+               "xi affine (nm)": g["xi_affine_nm"].mean(), "xi_f (nm)": g["xi_f_nm"].mean()}
+        for mesh, xi_col in (("xi affine", "xi_affine_nm"), ("xi_f", "xi_f_nm")):
+            for kind in ("cavity", "throat"):
+                s = ci_t(g[f"{kind}_over_{xi_col[:-3]}"].tolist())
+                name = f"{kind} / {mesh}"
+                row.update({name: s["mean"], f"{name} 95 % CI half-width": s["ci_half"],
+                            f"{name} combined 95 % uncertainty": float(np.hypot(s["ci_half"], u_df / g[xi_col].mean()))})
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -731,12 +820,13 @@ def main() -> None:
     if CELL_PNGS_ONLY:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         sub = per_spec[per_spec["d_f_nm"] == STRAND_DIAMETER_DRAWING_NM]
-        for f in FUNCTIONALITIES:
+        for f in CELL_FUNCTIONALITIES:
             png = OUTPUT_DIR / f"fig3a_lattice_cells_f{f}.png"
             render_lattice(geometries[f], sub.loc[sub["f"] == f, "a_nm"].mean(), COLOR_F[f], png)
             print(f"Written {png}")
         return
     combined = combined_pore_table(per_spec)
+    ratios = ratio_table(per_spec)
     mesh, mesh_pooled = mesh_size_tables(pool)
     exclusions = exclusion_log(cache, runs)
 
@@ -755,6 +845,7 @@ def main() -> None:
         "table3b_pore_size": pores,
         "table3c_pore_size_per_specimen": per_spec,
         "table3d_pore_size_combined": combined,
+        "table3e_pore_to_mesh_ratio": ratios,
         "table4_mesh_size": mesh,
         "verification_synthetic": verification,
         "rheo_hyd20_key_figures_exclusions": exclusions,
@@ -772,6 +863,10 @@ def main() -> None:
           + ", ".join(f"{r} ({a:g} d, {g:.0f} Pa)" for r, a, g in fs_runs[["run", "age_d", "Gp_rep_Pa"]].to_numpy()))
     print("\nPore sizes at d_f = 11 nm, combined 95 % uncertainty:")
     print(combined.drop(columns=["d_f contribution definition"]).to_string(index=False, float_format=lambda v: f"{v:.3g}"))
+    print(f"\nPore-to-mesh ratios at d_f = {STRAND_DIAMETER_DRAWING_NM:g} nm, combined 95 % uncertainty:")
+    print(ratios[["f", "xi affine (nm)", "xi_f (nm)"] + [f"{k} / {m}{x}" for m in ("xi affine", "xi_f")
+                 for k in ("cavity", "throat") for x in ("", " combined 95 % uncertainty")]]
+          .to_string(index=False, float_format=lambda v: f"{v:.3g}"))
     print(f"\nMesh size xi (affine, for the caption), pooled < {POOL_MAX_AGE_D} d: {mesh_pooled['mean']:.2f} "
           f"+- {mesh_pooled['ci_half']:.2f} nm (95 % CI, N = {mesh_pooled['N']} specimens)")
     print(f"\nOutput: {OUTPUT_DIR}")
